@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نَقش — حوّل كلماتك إلى تحفة فنية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314110F'/%3E%3Cpath d='M14 40c0 8 8 12 18 12s18-5 18-13' stroke='%23E8B23A' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='22' r='5' fill='%23F5EFE3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Reem+Kufi:wght@400;500;600;700&family=Reem+Kufi+Fun:wght@400;700&family=Lalezar&family=Rakkas&family=Marhey:wght@300;500;700&family=Jomhuria&family=Katibeh&family=Lemonada:wght@300;500;700&family=Changa:wght@300;500;800&family=Cairo:wght@300;400;600;800;900&family=Noto+Kufi+Arabic:wght@300;500;700;900&family=Mada:wght@300;500;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/imagetracerjs/1.2.6/imagetracer_v1.2.6.min.js"></script>
+<style>
+:root{
+  --ink:#14110F;          /* حبر */
+  --ink-2:#201B18;
+  --paper:#F5EFE3;        /* ورق */
+  --paper-dim:#CBC2AF;
+  --gold:#E8B23A;         /* زعفران */
+  --gold-deep:#B9821C;
+  --line:#3A322B;
+  --danger:#E05C4B;
+  --ok:#7BAE7F;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Cairo',sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(232,178,58,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(232,178,58,.06), transparent 55%),
+    var(--ink);
+  color:var(--paper);
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select{font-family:inherit}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ============ شاشات ============ */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ---------- الدخول ---------- */
+#loginScreen{align-items:center;justify-content:center;padding:24px}
+.login-card{
+  width:min(430px,100%);
+  background:linear-gradient(160deg,var(--ink-2),#181410);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:44px 36px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+}
+.logo-mark{width:88px;height:88px;margin:0 auto 18px;display:block}
+.brand{
+  font-family:'Aref Ruqaa',serif;
+  font-size:56px;line-height:1;
+  color:var(--paper);
+}
+.brand em{font-style:normal;color:var(--gold)}
+.tagline{color:#9c9184;font-size:14px;margin:10px 0 32px}
+.field{margin-bottom:14px;text-align:right}
+.field label{display:block;font-size:12px;color:#9c9184;margin-bottom:6px}
+.field input{
+  width:100%;padding:13px 16px;border-radius:12px;
+  background:#0e0b09;border:1px solid var(--line);color:var(--paper);
+  font-size:16px;direction:ltr;text-align:center;letter-spacing:2px;outline:none;
+  transition:border-color .2s;
+}
+.field input:focus{border-color:var(--gold)}
+.btn{
+  width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:800;
+  background:var(--gold);color:var(--ink);transition:transform .15s, box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(232,178,58,.28)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--paper);font-weight:600}
+.hint{font-size:12px;color:#8a7f72;margin-top:14px}
+#otpBox{display:none}
+.otp-note{
+  margin:12px 0;padding:10px;border-radius:10px;font-size:13px;
+  background:rgba(232,178,58,.1);border:1px dashed var(--gold-deep);color:var(--gold);
+}
+
+/* ---------- الاستوديو ---------- */
+#studioScreen{flex-direction:column}
+header{
+  display:flex;align-items:center;gap:16px;
+  padding:12px 22px;border-bottom:1px solid var(--line);
+  background:rgba(20,17,15,.85);backdrop-filter:blur(8px);
+  position:sticky;top:0;z-index:50;
+}
+header .brand{font-size:30px}
+header .logo-mark{width:38px;height:38px;margin:0}
+.spacer{flex:1}
+.trial-chip{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line);background:#0e0b09;color:var(--paper);
+}
+.trial-chip b{color:var(--gold);font-variant-numeric:tabular-nums}
+.trial-chip.paid b{color:var(--ok)}
+#logoutBtn{background:none;color:#8a7f72;font-size:13px;padding:8px}
+#logoutBtn:hover{color:var(--danger)}
+
+.studio{
+  flex:1;display:grid;gap:0;
+  grid-template-columns:320px 1fr 300px;
+  min-height:0;
+}
+@media(max-width:1100px){.studio{grid-template-columns:1fr}.panel{border:none;border-bottom:1px solid var(--line)}}
+
+.panel{padding:20px;border-inline-start:1px solid var(--line);overflow-y:auto;max-height:calc(100vh - 63px)}
+.panel:first-child{border-inline-start:none}
+.panel h3{
+  font-size:12px;letter-spacing:.15em;color:#8a7f72;font-weight:600;
+  margin:18px 0 10px;text-transform:uppercase;
+}
+.panel h3:first-child{margin-top:0}
+
+/* المعاينة */
+.preview-wrap{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:26px;gap:18px;min-height:0;
+}
+.canvas-frame{
+  max-width:100%;max-height:calc(100vh - 220px);
+  border-radius:10px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 0 1px var(--line);
+  background:
+    conic-gradient(#2a2420 25%, #221d19 0 50%, #2a2420 0 75%, #221d19 0) 0 0/22px 22px;
+}
+#mainCanvas{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.export-row .btn{width:auto;padding:11px 26px}
+.export-row .btn.svg{background:var(--paper);}
+
+/* النص */
+#textInput{
+  width:100%;min-height:84px;resize:vertical;
+  background:#0e0b09;border:1px solid var(--line);border-radius:var(--r);
+  color:var(--paper);font-size:20px;padding:14px;outline:none;
+  font-family:'Cairo';line-height:1.7;
+}
+#textInput:focus{border-color:var(--gold)}
+
+/* البريسِتات */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preset{
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  background:#0e0b09;padding:0;position:relative;transition:transform .15s,border-color .2s;
+}
+.preset:hover{transform:translateY(-3px)}
+.preset.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.preset canvas{width:100%;display:block}
+.preset span{
+  position:absolute;bottom:0;inset-inline:0;
+  font-size:11px;padding:4px 8px;text-align:center;color:var(--paper);
+  background:linear-gradient(transparent,rgba(0,0,0,.75));
+}
+
+/* إعدادات */
+.row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.row label{font-size:13px;color:#b3a794;flex:1}
+.row input[type=range]{flex:2;accent-color:var(--gold)}
+.row input[type=color]{
+  width:42px;height:32px;border-radius:8px;border:1px solid var(--line);
+  background:none;padding:2px;cursor:pointer;
+}
+.row input[type=number]{
+  width:80px;background:#0e0b09;border:1px solid var(--line);border-radius:8px;
+  color:var(--paper);padding:8px;text-align:center;
+}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.size-btn{
+  padding:10px 6px;border-radius:10px;font-size:12.5px;
+  background:#0e0b09;border:1px solid var(--line);color:var(--paper);
+}
+.size-btn.sel{border-color:var(--gold);color:var(--gold)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sw{
+  width:32px;height:32px;border-radius:10px;border:2px solid var(--line);cursor:pointer;
+}
+.sw.sel{border-color:var(--gold)}
+.sw.transparent{
+  background:conic-gradient(#3b342d 25%, #251f1a 0 50%, #3b342d 0 75%, #251f1a 0) 0 0/12px 12px;
+}
+.toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:#b3a794;margin-bottom:12px;cursor:pointer}
+.toggle input{accent-color:var(--gold);width:17px;height:17px}
+
+/* ---------- الدفع ---------- */
+#payScreen{align-items:center;justify-content:center;padding:24px}
+.pay-card{
+  width:min(460px,100%);text-align:center;
+  background:linear-gradient(160deg,var(--ink-2),#181410);
+  border:1px solid var(--gold-deep);border-radius:24px;padding:48px 36px;
+  box-shadow:0 0 90px rgba(232,178,58,.14);
+}
+.pay-card h2{font-family:'Aref Ruqaa',serif;font-size:34px;margin:14px 0 6px}
+.price{font-family:'Reem Kufi';font-size:58px;color:var(--gold);margin:18px 0 4px}
+.price small{font-size:20px;color:var(--paper)}
+.pay-feats{list-style:none;margin:22px 0;text-align:right;font-size:14px;color:#c9bda9}
+.pay-feats li{padding:7px 0;border-bottom:1px dashed var(--line)}
+.pay-feats li::before{content:'✦';color:var(--gold);margin-inline-end:9px}
+
+.toast{
+  position:fixed;bottom:26px;right:50%;transform:translateX(50%) translateY(80px);
+  background:var(--paper);color:var(--ink);padding:13px 26px;border-radius:999px;
+  font-weight:700;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);
+  opacity:0;transition:all .35s;z-index:100;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- شعار -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="naqshLogo" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#14110F" stroke="#3A322B"/>
+    <path d="M14 38c0 9 8 14 18 14s18-6 18-14" stroke="#E8B23A" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="21" r="5.2" fill="#F5EFE3"/>
+    <path d="M46 14l6-4" stroke="#F5EFE3" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ======== شاشة الدخول ======== -->
+<div class="screen active" id="loginScreen">
+  <div class="login-card">
+    <svg class="logo-mark"><use href="#naqshLogo"/></svg>
+    <div class="brand">نَ<em>ق</em>ش</div>
+    <p class="tagline">حوّل كلماتك إلى تحفة فنية — تيبوغرافيا عربية بلمسة واحدة</p>
+
+    <div id="phoneBox">
+      <div class="field">
+        <label>رقم الهاتف</label>
+        <input id="phoneInput" type="tel" placeholder="+968 9XXX XXXX" maxlength="15">
+      </div>
+      <button class="btn" onclick="sendOTP()">أرسل رمز التفعيل</button>
+      <p class="hint">تصلك رسالة نصية برمز مكوّن من ٤ أرقام</p>
+    </div>
+
+    <div id="otpBox">
+      <div class="otp-note" id="otpNote"></div>
+      <div class="field">
+        <label>رمز التفعيل</label>
+        <input id="otpInput" type="tel" placeholder="• • • •" maxlength="4">
+      </div>
+      <button class="btn" onclick="verifyOTP()">تأكيد الدخول</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="backToPhone()">تغيير الرقم</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== الاستوديو ======== -->
+<div class="screen" id="studioScreen">
+  <header>
+    <svg class="logo-mark"><use href="#naqshLogo"/></svg>
+    <div class="brand" style="font-size:28px">نَ<em>ق</em>ش</div>
+    <div class="spacer"></div>
+    <div class="trial-chip" id="trialChip">⏳ الفترة المجانية: <b id="trialTime">5:00:00</b></div>
+    <button id="logoutBtn" onclick="logout()">خروج</button>
+  </header>
+
+  <div class="studio">
+    <!-- البريسِتات -->
+    <div class="panel">
+      <h3>اكتب نصّك</h3>
+      <textarea id="textInput" placeholder="اكتب هنا…">نَقش</textarea>
+      <h3>اختر الأسلوب الفني</h3>
+      <div class="presets" id="presetGrid"></div>
+    </div>
+
+    <!-- المعاينة -->
+    <div class="preview-wrap">
+      <div class="canvas-frame"><canvas id="mainCanvas"></canvas></div>
+      <div class="export-row">
+        <button class="btn" id="genBtn" onclick="generateAI()">✦ توليد بالذكاء الاصطناعي</button>
+        <button class="btn ghost" onclick="exportPNG()">⬇ PNG</button>
+        <button class="btn svg" onclick="exportSVG()">⬇ SVG</button>
+      </div>
+      <p class="hint" id="genStatus">المعاينة الحالية مسودة تقريبية — اضغط «توليد» ليرسم الذكاء الاصطناعي نصّك بأسلوب النموذج المختار</p>
+    </div>
+
+    <!-- الإعدادات -->
+    <div class="panel">
+      <h3>مقاس الصورة</h3>
+      <div class="sizes" id="sizeGrid"></div>
+      <div class="row">
+        <input type="number" id="customW" value="1080" min="200" max="4000"> ×
+        <input type="number" id="customH" value="1080" min="200" max="4000">
+      </div>
+
+      <h3>الخلفية</h3>
+      <div class="swatches" id="bgSwatches"></div>
+      <div class="row">
+        <label>لون مخصّص</label>
+        <input type="color" id="bgPicker" value="#14110F">
+      </div>
+      <label class="toggle"><input type="checkbox" id="bgTransparent"> خلفية شفافة (PNG / SVG)</label>
+
+      <h3>النص</h3>
+      <div class="row">
+        <label>لون النص</label>
+        <input type="color" id="txtColor" value="#F5EFE3">
+      </div>
+      <label class="toggle"><input type="checkbox" id="useCustomColor"> استخدم لوني بدل لون الأسلوب</label>
+      <div class="row">
+        <label>الحجم</label>
+        <input type="range" id="fontScale" min="30" max="160" value="100">
+      </div>
+      <div class="row">
+        <label>الميلان</label>
+        <input type="range" id="skewCtl" min="-25" max="25" value="0">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== شاشة الدفع ======== -->
+<div class="screen" id="payScreen">
+  <div class="pay-card">
+    <svg class="logo-mark"><use href="#naqshLogo"/></svg>
+    <h2>انتهت فترتك المجانية</h2>
+    <p style="color:#9c9184;font-size:14px">استمتعت بـ ٥ ساعات من الإبداع — فعّل النسخة الكاملة وواصل النقش</p>
+    <div class="price">3 <small>ر.ع</small></div>
+    <p style="color:#8a7f72;font-size:12px">دفعة واحدة، مدى الحياة</p>
+    <ul class="pay-feats">
+      <li>جميع الأساليب الفنية الـ 15 بدون حدود</li>
+      <li>تصدير SVG قابل للتعديل في Illustrator وPhotoshop</li>
+      <li>مقاسات مخصّصة حتى 4000 بكسل</li>
+      <li>كل التحديثات والأساليب القادمة مجانًا</li>
+    </ul>
+    <button class="btn" onclick="simulatePay()">ادفع 3 ر.ع وفعّل التطبيق</button>
+    <p class="hint">الدفع عبر بوابة ثواني / Visa / Apple Pay</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   نَقش — Naqsh · Arabic Typography Art Studio
+   ملف واحد HTML — Canvas render + SVG export
+   ============================================================ */
+
+/* ---------- تخزين آمن (localStorage مع بديل بالذاكرة) ---------- */
+const mem = {};
+const store = {
+  get(k){ try{ return localStorage.getItem(k) ?? mem[k] ?? null }catch(e){ return mem[k] ?? null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} mem[k]=v },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} delete mem[k] }
+};
+
+/* ---------- الأساليب الفنية (Presets) ----------
+   مستوحاة من ١٥ نموذجًا مرجعيًا للتيبوغرافيا العربية          */
+const PRESETS = [
+  { id:'sticker',  name:'ملصق مرح',      font:'Marhey',           weight:700, fill:'#ffffff', bg:'#0a0a0a',
+    stroke:{w:.06,color:'#000'}, outerStroke:{w:.14,color:'#fff'}, rotate:-4, lh:.98 },
+  { id:'speed',    name:'كوفي انسيابي',  font:'Reem Kufi',        weight:700, fill:'#111111', bg:'#ffffff',
+    skew:-14, underline:true, lh:1.12, spacing:.02 },
+  { id:'editorial',name:'خط داكن',       font:'Amiri',            weight:700, fill:'#ffffff', bg:'#000000',
+    scaleY:1.15, lh:1.02 },
+  { id:'capsule',  name:'كبسولة هندسية', font:'Reem Kufi',        weight:600, fill:'#f2efe9', bg:'#1d2b28',
+    capsule:true, lh:1, spacing:.06, grain:true },
+  { id:'brush',    name:'فرشاة حرّة',    font:'Aref Ruqaa',       weight:700, fill:'#ffffff', bg:'#0a0a0a',
+    brushBg:'#1c1c1c', rotate:-6, lh:1.05 },
+  { id:'diwani',   name:'ديواني ذهبي',   font:'Aref Ruqaa',       weight:700, bg:'#0d0d0d', lh:1.05,
+    gradient:['#ffffff','#d9d9d9','#f7d774'], shadow:{blur:18,color:'rgba(232,178,58,.35)'} },
+  { id:'brandmark',name:'شعار تجاري',    font:'Rakkas',           weight:400, bg:'#6C2BD9', lh:1,
+    gradient:['#ffffff','#e6ddff'], shadow:{blur:22,color:'rgba(0,0,0,.35)'} },
+  { id:'techno',   name:'تقني مجنون',    font:'Reem Kufi Fun',    weight:700, fill:'#1c1c1c', bg:'#f4f4f4',
+    skew:-10, dots:'#e02424', spacing:.04, lh:1 },
+  { id:'kufic',    name:'كوفي حاد',      font:'Noto Kufi Arabic', weight:900, fill:'#151310', bg:'#f3ede1',
+    scaleY:1.2, spacing:.03, lh:1.05 },
+  { id:'retro',    name:'ريترو دائري',   font:'Lemonada',         weight:700, fill:'#f4ecd0', bg:'#191713',
+    spacing:.03, lh:1.05 },
+  { id:'baseline', name:'قاعدة ممتدة',   font:'Reem Kufi',        weight:700, fill:'#211f1c', bg:'#f6ecd2',
+    baseline:true, lh:1.05 },
+  { id:'kufic3d',  name:'كوفي مجسّم',    font:'Noto Kufi Arabic', weight:900, fill:'#D8431F', bg:'#ececec',
+    extrude:{depth:.045,color:'#8f2c13'}, spacing:.02, lh:1.05 },
+  { id:'softmono', name:'ناعم مستدير',   font:'Changa',           weight:800, fill:'#ffffff', bg:'#571e0d',
+    spacing:.04, lh:1.05 },
+  { id:'inkgrunge',name:'حبر عتيق',      font:'Katibeh',          weight:400, fill:'#3a3a3a', bg:'#fbfaf7',
+    accentDot:'#e0692b', blob:'#e8f0dd', lh:.95 },
+  { id:'comic',    name:'كوميك جريء',    font:'Lalezar',          weight:400, fill:'#ffffff', bg:'#C41E1E',
+    stroke:{w:.05,color:'#000'}, blockShadow:{x:.035,y:.035,color:'#000'}, rotate:-6, lh:.95 },
+];
+
+const BG_SWATCHES = ['#14110F','#000000','#ffffff','#f3ede1','#C41E1E','#6C2BD9','#1d2b28','#571e0d','#f6ecd2','#0d3b36'];
+
+/* ---------- أوصاف الأساليب لمحرك الذكاء الاصطناعي ----------
+   كل وصف يحاكي إحدى الصور المرجعية الـ 15                     */
+const AI_STYLES = {
+  sticker:  'playful rounded bubble Arabic lettering, thick white letters with heavy black outline and a second white sticker border, letters overlapping and stacked like a fun cartoon sticker, slight tilt',
+  speed:    'bold slanted futuristic Kufi Arabic logotype, sharp geometric strokes leaning forward like speed lines, solid black ink on clean background, thin horizontal baseline rules under each word, dynamic italic energy',
+  editorial:'monumental high-contrast editorial Arabic calligraphy filling the frame, elegant thick-and-thin Naskh/Thuluth strokes, dramatic oversized letterforms cropped by the edges, museum poster look',
+  capsule:  'ultra-minimal geometric Arabic monoline logotype enclosed in a rounded capsule outline, even stroke width, modern flat mark, tiny floating diacritic dots, grainy dark backdrop',
+  brush:    'expressive freestyle Arabic brush calligraphy, fluid white strokes with elegant swashes and curls, painted over a rough dark brush-stroke splash, ornamental leaf flourishes, artistic and loose',
+  diwani:   'luxurious Diwani Arabic calligraphy, intertwined flowing letters with silky white 3D ribbon shading and golden diacritic accents, glowing on deep black, royal and ornate',
+  brandmark:'modern commercial Arabic logotype with smooth ribbon-like white letterforms and folded shading, one accent letter in gold, clean brand identity on a vivid solid background',
+  techno:   'futuristic geometric Arabic wordmark built from bold triangular and angular shapes, tech logo style, solid dark letterforms with small bright red circular dots as diacritics, symmetrical and mechanical',
+  kufic:    'sharp angular architectural Kufic Arabic logotype, dramatic diagonal cuts and pointed apexes, solid black geometric letterforms like modern architecture, off-white paper background',
+  retro:    'retro rounded Arabic logotype, thick cream monoline letters with pill-shaped enclosure and diagonal stripe cuts through the strokes, 70s funk vibe on near-black',
+  baseline: 'minimal modern Arabic logotype where all letters sit on one long extended thick horizontal baseline bar, bold flat black shapes, clever negative space, single accent comma mark',
+  kufic3d:  'square geometric Kufic Arabic lettering with hard 3D extrusion, bold orange-red blocks with darker side depth, maze-like interlocking strokes, clean studio background',
+  softmono: 'soft rounded monoline Arabic logotype, uniform white tube-like strokes with looping connections and a long swash line above, friendly modern mark on a deep maroon background',
+  inkgrunge:'distressed ink-stamp Arabic calligraphy, textured grainy black strokes like worn letterpress, small orange diamond accent, soft pastel blob behind, lots of white space, minimal print poster',
+  comic:    'bold comic-style Arabic blocky lettering, chunky white letters with thick black outline and hard offset block shadow, tilted energetic composition like a streetwear logo on bright red',
+};
+const SIZES = [
+  {label:'مربّع 1080',w:1080,h:1080},{label:'ستوري 9:16',w:1080,h:1920},
+  {label:'عريض 16:9',w:1920,h:1080},{label:'بوست 4:5',w:1080,h:1350},
+];
+
+/* ---------- الحالة ---------- */
+const state = {
+  text:'نَقش', preset:PRESETS[5], w:1080, h:1080,
+  bg:null, transparent:false, customColor:false, txtColor:'#F5EFE3',
+  fontScale:1, skewExtra:0, aiImage:null,
+};
+
+/* ============================================================
+   التوليد بالذكاء الاصطناعي — OpenRouter + Gemini 2.5 Flash Image
+   ============================================================ */
+/* ============================================================
+   التوليد بالذكاء الاصطناعي — عبر بروكسي Vercel
+   المفتاح محفوظ في خادم Vercel ولا يظهر أبدًا للمستخدم.
+   بعد نشر مجلد naqsh-proxy ضع رابطك هنا:
+   ============================================================ */
+const PROXY_URL = '/api/generate';
+
+async function generateAI(){
+  if(!checkAccess())return;
+  if(PROXY_URL.includes('YOUR-PROJECT')){
+    $('genStatus').textContent='لم يُضبط رابط البروكسي بعد — انشر مجلد naqsh-proxy على Vercel ثم ضع الرابط في PROXY_URL';
+    toast('التوليد يحتاج نشر البروكسي أولًا');
+    return;
+  }
+  const p=state.preset;
+  const bg = state.transparent
+    ? 'solid pure white background (will be removed later)'
+    : `solid background color exactly ${state.bg||p.bg}`;
+  const ratio = state.w===state.h?'square 1:1': state.w>state.h?'wide landscape':'tall vertical portrait';
+  const colorNote = state.customColor? ` Use ${state.txtColor} as the main lettering color.`:'';
+  const prompt =
+`Typography artwork only, no photo, no people. Render the Arabic text «${state.text.replace(/\n/g,' ')}» as the entire artwork.
+CRITICAL: spell the Arabic letters exactly as given, correct connected letterforms and diacritics, fully readable.
+Style: ${AI_STYLES[p.id]}.${colorNote}
+Composition: centered, ${ratio} format, ${bg}, flat graphic-design quality, crisp vector-like edges, high resolution, nothing else in the frame.`;
+
+  const btn=$('genBtn'), st=$('genStatus');
+  btn.disabled=true; btn.textContent='… جاري النقش'; st.textContent='الذكاء الاصطناعي يرسم نصّك الآن (١٠–٢٠ ثانية)';
+  try{
+    const res=await fetch(PROXY_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt})
+    });
+    if(!res.ok){
+      let msg='';try{msg=(await res.json()).error||''}catch(e){}
+      throw new Error(`الخادم رجّع خطأ ${res.status}${msg?': '+msg:''}`);
+    }
+    const data=await res.json();
+    if(data.error) throw new Error(data.error);
+    const url=data.image;
+    if(!url) throw new Error('لم يُرجع النموذج صورة — جرّب مرة أخرى');
+    const img=new Image();
+    img.onload=()=>{state.aiImage=img;renderMain();st.textContent='✓ تم التوليد — يمكنك تنزيل PNG أو SVG، أو التوليد مجددًا لنتيجة مختلفة'};
+    img.src=url;
+    toast('اكتمل النقش ✦');
+  }catch(e){
+    st.textContent='تعذّر التوليد: '+e.message;
+    toast('حدث خطأ أثناء التوليد');
+  }finally{
+    btn.disabled=false; btn.textContent='✦ توليد بالذكاء الاصطناعي';
+  }
+}
+
+/* ---------- أدوات ---------- */
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2600)}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ============================================================
+   محرك الرسم — Canvas
+   ============================================================ */
+function drawArt(canvas, p, text, W, H, opts={}){
+  const ctx=canvas.getContext('2d');
+  canvas.width=W; canvas.height=H;
+  ctx.clearRect(0,0,W,H);
+  const bg = opts.transparent ? null : (opts.bg || p.bg);
+  if(bg){ ctx.fillStyle=bg; ctx.fillRect(0,0,W,H); }
+
+  /* خلفيات خاصة */
+  if(p.brushBg && !opts.transparent){
+    ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(-.5);
+    ctx.fillStyle=p.brushBg;
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.ellipse((i-1)*W*.18,(i-1)*H*.12,W*.42,H*.14,0.3*i,0,7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if(p.blob && !opts.transparent){
+    ctx.fillStyle=p.blob;
+    ctx.beginPath(); ctx.ellipse(W*.52,H*.5,W*.14,H*.2,0,0,7); ctx.fill();
+  }
+  if(p.grain && !opts.transparent){
+    ctx.save(); ctx.globalAlpha=.05; ctx.fillStyle='#fff';
+    for(let i=0;i<W*H/900;i++) ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+    ctx.restore();
+  }
+
+  const lines = text.split('\n').filter(l=>l.trim().length);
+  if(!lines.length) return;
+
+  /* حجم الخط الأنسب */
+  const maxW = W*.74, maxH = H*.7;
+  let fs = Math.min(W,H)*.28*(opts.fontScale||1);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  const setFont=s=>ctx.font=`${p.weight||400} ${s}px "${p.font}"`;
+  setFont(fs);
+  let widest=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  const lh=(p.lh||1.1);
+  let block=fs*lh*lines.length;
+  const k=Math.min(maxW/widest, maxH/block, 1.6);
+  fs*=k; setFont(fs);
+  widest=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  block=fs*lh*lines.length;
+
+  ctx.save();
+  ctx.translate(W/2,H/2);
+  const skew=((p.skew||0)+(opts.skewExtra||0))*Math.PI/180;
+  const rot=(p.rotate||0)*Math.PI/180;
+  ctx.rotate(rot);
+  ctx.transform(1,0,Math.tan(skew)*-1,1,0,0);
+  if(p.scaleY) ctx.transform(1,0,0,p.scaleY,0,0);
+  if(p.spacing) ctx.canvas.style.letterSpacing=''; // spacing handled below via manual? keep simple
+  ctx.letterSpacing = p.spacing? (fs*p.spacing)+'px' : '0px';
+
+  /* لون التعبئة */
+  let fillStyle = opts.customColor ? opts.txtColor : (p.fill||'#fff');
+  if(p.gradient && !opts.customColor){
+    const g=ctx.createLinearGradient(0,-block/2,0,block/2);
+    p.gradient.forEach((c,i)=>g.addColorStop(i/(p.gradient.length-1),c));
+    fillStyle=g;
+  }
+
+  const y0=-block/2+fs*lh/2;
+  lines.forEach((line,i)=>{
+    const y=y0+i*fs*lh;
+
+    /* كبسولة */
+    if(p.capsule){
+      const w=ctx.measureText(line).width;
+      ctx.save();
+      ctx.strokeStyle=fillStyle; ctx.lineWidth=fs*.07;
+      roundRect(ctx,-w/2-fs*.35,y-fs*.42,w+fs*.7,fs*.84,fs*.42); ctx.stroke();
+      ctx.restore();
+    }
+    /* ظل مجسّم (extrude) */
+    if(p.extrude){
+      ctx.fillStyle=p.extrude.color;
+      const d=fs*p.extrude.depth, steps=14;
+      for(let s=steps;s>0;s--) ctx.fillText(line,(d*s/steps),y+(d*s/steps));
+    }
+    /* ظل كتلة كوميك */
+    if(p.blockShadow){
+      ctx.fillStyle=p.blockShadow.color;
+      ctx.fillText(line,fs*p.blockShadow.x,y+fs*p.blockShadow.y);
+    }
+    /* توهّج */
+    if(p.shadow){ ctx.shadowBlur=p.shadow.blur; ctx.shadowColor=p.shadow.color; }
+
+    /* حدود خارجية (ملصق) */
+    if(p.outerStroke){
+      ctx.lineJoin='round';
+      ctx.strokeStyle=p.outerStroke.color; ctx.lineWidth=fs*p.outerStroke.w;
+      ctx.strokeText(line,0,y);
+      ctx.strokeStyle='#000'; ctx.lineWidth=fs*(p.outerStroke.w+.05);
+      ctx.globalCompositeOperation='destination-over';
+      ctx.strokeText(line,0,y);
+      ctx.globalCompositeOperation='source-over';
+    }
+    if(p.stroke){
+      ctx.lineJoin='round';
+      ctx.strokeStyle=p.stroke.color; ctx.lineWidth=fs*p.stroke.w;
+      ctx.strokeText(line,0,y);
+    }
+
+    ctx.fillStyle=fillStyle;
+    ctx.fillText(line,0,y);
+    ctx.shadowBlur=0;
+
+    /* خط أسفل السطر (speed) */
+    if(p.underline){
+      const w=ctx.measureText(line).width;
+      ctx.fillRect(-w/2-fs*.15,y+fs*.5,w+fs*.3,fs*.035);
+    }
+    /* قاعدة ممتدة */
+    if(p.baseline && i===lines.length-1){
+      ctx.fillRect(-W*.42,y+fs*.34,W*.84,fs*.13);
+    }
+    /* نقاط تقنية */
+    if(p.dots){
+      ctx.fillStyle=p.dots;
+      const w=ctx.measureText(line).width;
+      ctx.beginPath();ctx.arc(-w*.28,y-fs*.4,fs*.09,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(w*.22,y+fs*.35,fs*.09,0,7);ctx.fill();
+      ctx.fillStyle=fillStyle;
+    }
+    if(p.accentDot){
+      ctx.fillStyle=p.accentDot;
+      ctx.save();ctx.translate(ctx.measureText(line).width*.3,y-fs*.5);ctx.rotate(.8);
+      ctx.fillRect(-fs*.05,-fs*.05,fs*.1,fs*.1);ctx.restore();
+      ctx.fillStyle=fillStyle;
+    }
+  });
+  ctx.restore();
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+/* ============================================================
+   تصدير SVG — نص قابل للتعديل في Illustrator / Photoshop
+   ============================================================ */
+function buildSVG(){
+  const p=state.preset, W=state.w, H=state.h;
+  const lines=state.text.split('\n').filter(l=>l.trim());
+  /* قياس بنفس منطق الكانفس */
+  const m=document.createElement('canvas').getContext('2d');
+  let fs=Math.min(W,H)*.28*state.fontScale;
+  m.font=`${p.weight||400} ${fs}px "${p.font}"`;
+  let widest=Math.max(...lines.map(l=>m.measureText(l).width),1);
+  const lh=p.lh||1.1;
+  let block=fs*lh*lines.length;
+  const k=Math.min(W*.74/widest, H*.7/block, 1.6); fs*=k; block=fs*lh*lines.length;
+
+  const fill = state.customColor? state.txtColor : (p.fill||'#fff');
+  const bg = state.transparent? null : (state.bg||p.bg);
+  const skew=(p.skew||0)+state.skewExtra, rot=p.rotate||0;
+
+  let defs='', fillRef=fill;
+  if(p.gradient && !state.customColor){
+    defs=`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${p.gradient.map((c,i)=>`<stop offset="${(i/(p.gradient.length-1)*100).toFixed(0)}%" stop-color="${c}"/>`).join('')}</linearGradient>`;
+    fillRef='url(#g)';
+  }
+  const strokeAttr = p.stroke? ` stroke="${p.stroke.color}" stroke-width="${(fs*p.stroke.w).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"`:'';
+  const y0=H/2-block/2+fs*lh/2;
+
+  let texts='';
+  lines.forEach((line,i)=>{
+    const y=(y0+i*fs*lh).toFixed(1);
+    if(p.extrude) texts+=`<text x="${W/2+fs*p.extrude.depth}" y="${+y+fs*p.extrude.depth}" fill="${p.extrude.color}">${esc(line)}</text>`;
+    if(p.blockShadow) texts+=`<text x="${W/2+fs*p.blockShadow.x}" y="${+y+fs*p.blockShadow.y}" fill="${p.blockShadow.color}">${esc(line)}</text>`;
+    if(p.outerStroke) texts+=`<text x="${W/2}" y="${y}" fill="none" stroke="#000" stroke-width="${(fs*(p.outerStroke.w+.05)).toFixed(1)}" stroke-linejoin="round">${esc(line)}</text><text x="${W/2}" y="${y}" fill="none" stroke="${p.outerStroke.color}" stroke-width="${(fs*p.outerStroke.w).toFixed(1)}" stroke-linejoin="round">${esc(line)}</text>`;
+    texts+=`<text x="${W/2}" y="${y}" fill="${fillRef}"${strokeAttr}>${esc(line)}</text>`;
+    if(p.underline){const w=m.measureText(line).width*k;texts+=`<rect x="${W/2-w/2-fs*.15}" y="${+y+fs*.5}" width="${w+fs*.3}" height="${fs*.035}" fill="${fillRef==='url(#g)'?p.gradient[0]:fill}"/>`}
+    if(p.baseline&&i===lines.length-1)texts+=`<rect x="${W*.08}" y="${+y+fs*.34}" width="${W*.84}" height="${fs*.13}" fill="${fill}"/>`;
+  });
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<style>@import url('https://fonts.googleapis.com/css2?family=${encodeURIComponent(p.font)}:wght@${p.weight||400}&amp;display=swap');
+text{font-family:'${p.font}';font-weight:${p.weight||400};font-size:${fs.toFixed(1)}px;text-anchor:middle;dominant-baseline:middle;direction:rtl;}</style>
+<defs>${defs}</defs>
+${bg?`<rect width="100%" height="100%" fill="${bg}"/>`:''}
+<g transform="rotate(${rot} ${W/2} ${H/2}) skewX(${(-skew).toFixed(1)})" transform-origin="${W/2} ${H/2}">${texts}</g>
+</svg>`;
+}
+
+/* ---------- تنزيل ---------- */
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function exportPNG(){
+  if(!checkAccess())return;
+  const c=document.createElement('canvas');
+  if(state.aiImage){
+    c.width=state.w;c.height=state.h;
+    const x=c.getContext('2d'), img=state.aiImage,
+          s=Math.max(c.width/img.width,c.height/img.height);
+    x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
+  }else{
+    drawArt(c,state.preset,state.text,state.w,state.h,state);
+  }
+  c.toBlob(b=>{download(b,`naqsh-${state.preset.id}.png`);toast('تم تنزيل الصورة ✓')});
+}
+function exportSVG(){
+  if(!checkAccess())return;
+  if(state.aiImage){
+    /* تحويل صورة الذكاء الاصطناعي إلى مسارات SVG قابلة للتعديل */
+    toast('جاري تحويل الصورة إلى مسارات SVG…');
+    const c=document.createElement('canvas');
+    c.width=state.w;c.height=state.h;
+    const x=c.getContext('2d'), img=state.aiImage,
+          s=Math.max(c.width/img.width,c.height/img.height);
+    x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
+    setTimeout(()=>{
+      const svgstr=ImageTracer.imagedataToSVG(
+        x.getImageData(0,0,c.width,c.height),
+        {numberofcolors:8,ltres:1,qtres:1,pathomit:8,scale:1}
+      );
+      download(new Blob([svgstr],{type:'image/svg+xml'}),`naqsh-${state.preset.id}.svg`);
+      toast('تم تنزيل SVG — مسارات قابلة للتعديل في Illustrator ✓');
+    },50);
+    return;
+  }
+  download(new Blob([buildSVG()],{type:'image/svg+xml'}),`naqsh-${state.preset.id}.svg`);
+  toast('تم تنزيل SVG ✓');
+}
+
+/* ============================================================
+   الواجهة
+   ============================================================ */
+function renderMain(){
+  const c=$('mainCanvas');
+  if(state.aiImage){
+    c.width=state.w;c.height=state.h;
+    const x=c.getContext('2d');
+    x.clearRect(0,0,c.width,c.height);
+    /* ملء الإطار مع الحفاظ على النسبة */
+    const img=state.aiImage, s=Math.max(c.width/img.width,c.height/img.height);
+    x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
+    return;
+  }
+  drawArt(c,state.preset,state.text,state.w,state.h,state);
+}
+function clearAI(){ if(state.aiImage){state.aiImage=null;$('genStatus').textContent='تغيّرت الإعدادات — اضغط «توليد» لنقش النسخة الجديدة'} }
+function buildPresets(){
+  const grid=$('presetGrid'); grid.innerHTML='';
+  PRESETS.forEach(p=>{
+    const btn=document.createElement('button');
+    btn.className='preset'+(p===state.preset?' sel':'');
+    const cv=document.createElement('canvas');
+    const label=document.createElement('span'); label.textContent=p.name;
+    btn.append(cv,label);
+    btn.onclick=()=>{state.preset=p;clearAI();buildPresets();renderMain()};
+    grid.appendChild(btn);
+    drawArt(cv,p,'نَقش',300,220,{});
+  });
+}
+function buildSizes(){
+  const g=$('sizeGrid'); g.innerHTML='';
+  SIZES.forEach(s=>{
+    const b=document.createElement('button');
+    b.className='size-btn'+(state.w===s.w&&state.h===s.h?' sel':'');
+    b.textContent=s.label;
+    b.onclick=()=>{state.w=s.w;state.h=s.h;$('customW').value=s.w;$('customH').value=s.h;buildSizes();renderMain()};
+    g.appendChild(b);
+  });
+}
+function buildSwatches(){
+  const g=$('bgSwatches'); g.innerHTML='';
+  const t=document.createElement('div');
+  t.className='sw transparent'+(state.transparent?' sel':''); t.title='شفاف';
+  t.onclick=()=>{state.transparent=true;$('bgTransparent').checked=true;buildSwatches();renderMain()};
+  g.appendChild(t);
+  BG_SWATCHES.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='sw'+(state.bg===c&&!state.transparent?' sel':'');
+    d.style.background=c;
+    d.onclick=()=>{state.bg=c;state.transparent=false;$('bgTransparent').checked=false;$('bgPicker').value=c;buildSwatches();renderMain()};
+    g.appendChild(d);
+  });
+}
+
+/* أحداث */
+$('textInput').addEventListener('input',e=>{state.text=e.target.value||'نَقش';clearAI();renderMain()});
+$('customW').addEventListener('change',e=>{state.w=Math.min(4000,Math.max(200,+e.target.value));buildSizes();renderMain()});
+$('customH').addEventListener('change',e=>{state.h=Math.min(4000,Math.max(200,+e.target.value));buildSizes();renderMain()});
+$('bgPicker').addEventListener('input',e=>{state.bg=e.target.value;state.transparent=false;$('bgTransparent').checked=false;buildSwatches();renderMain()});
+$('bgTransparent').addEventListener('change',e=>{state.transparent=e.target.checked;buildSwatches();renderMain()});
+$('txtColor').addEventListener('input',e=>{state.txtColor=e.target.value;state.customColor=true;$('useCustomColor').checked=true;renderMain()});
+$('useCustomColor').addEventListener('change',e=>{state.customColor=e.target.checked;renderMain()});
+$('fontScale').addEventListener('input',e=>{state.fontScale=e.target.value/100;renderMain()});
+$('skewCtl').addEventListener('input',e=>{state.skewExtra=+e.target.value;renderMain()});
+
+/* ============================================================
+   الدخول برقم الهاتف + OTP
+   ملاحظة: هذا محاكاة للواجهة. للإرسال الفعلي اربط
+   Firebase Phone Auth أو بوابة SMS (مثل Twilio / Unifonic)
+   في الدالتين sendOTP / verifyOTP أدناه.
+   ============================================================ */
+let currentOTP=null;
+function sendOTP(){
+  const ph=$('phoneInput').value.trim();
+  if(ph.replace(/\D/g,'').length<8){toast('أدخل رقم هاتف صحيح');return}
+  currentOTP=String(Math.floor(1000+Math.random()*9000));
+  store.set('naqsh_phone',ph);
+  $('phoneBox').style.display='none';$('otpBox').style.display='block';
+  /* في النسخة الحقيقية تُرسل هنا رسالة SMS — للعرض نُظهر الرمز */
+  $('otpNote').textContent=`(وضع تجريبي) رمز التفعيل: ${currentOTP}`;
+  toast('أُرسل رمز التفعيل إلى '+ph);
+}
+function backToPhone(){$('phoneBox').style.display='block';$('otpBox').style.display='none'}
+function verifyOTP(){
+  if($('otpInput').value.trim()!==currentOTP){toast('الرمز غير صحيح');return}
+  store.set('naqsh_user','1');
+  if(!store.get('naqsh_trial_start')) store.set('naqsh_trial_start',Date.now());
+  enterStudio();
+}
+function logout(){store.del('naqsh_user');location.reload()}
+
+/* ============================================================
+   الفترة المجانية (٥ ساعات) والدفع
+   ============================================================ */
+const TRIAL_MS=5*60*60*1000;
+function isPaid(){return store.get('naqsh_paid')==='1'}
+function trialLeft(){
+  const s=+store.get('naqsh_trial_start')||Date.now();
+  return TRIAL_MS-(Date.now()-s);
+}
+function checkAccess(){
+  if(isPaid()||trialLeft()>0) return true;
+  showScreen('payScreen'); return false;
+}
+function tickTrial(){
+  const chip=$('trialChip'), t=$('trialTime');
+  if(isPaid()){chip.classList.add('paid');chip.innerHTML='✦ النسخة الكاملة <b>مفعّلة</b>';return}
+  const left=trialLeft();
+  if(left<=0){showScreen('payScreen');return}
+  const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
+  t.textContent=`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  setTimeout(tickTrial,1000);
+}
+function simulatePay(){
+  /* اربط هنا بوابة الدفع (ثواني / Stripe / PayTabs) */
+  store.set('naqsh_paid','1');
+  toast('تم الدفع بنجاح — أهلًا بك في النسخة الكاملة ✦');
+  enterStudio();
+}
+
+/* ---------- تنقّل ---------- */
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+function enterStudio(){
+  showScreen('studioScreen');
+  document.fonts.ready.then(()=>{buildPresets();renderMain()});
+  buildSizes();buildSwatches();tickTrial();
+}
+
+/* ---------- بدء ---------- */
+window.addEventListener('load',()=>{
+  document.fonts.ready.then(()=>{
+    if(store.get('naqsh_user')==='1'){
+      if(isPaid()||trialLeft()>0) enterStudio(); else showScreen('payScreen');
+    }
+  });
+});
+</script>
+</body>
+</html>
